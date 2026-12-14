@@ -96,6 +96,276 @@
   flex-direction: column;
   gap: 4px;
 }
+.language-selector {
+  min-width: 135px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.language-selector:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+@media (max-width: 600px) {
+  .language-selector {
+    min-width: 105px;
+    font-size: 12px;
+    padding: 9px 8px;
+  }
+}
+
+/* =========================================
+   SPENDWISE VOICE TRANSACTION - FINAL UI
+========================================= */
+
+.voice-transaction-content {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 22px !important;
+  margin-top: 22px !important;
+}
+
+/* Heading */
+
+.voice-transaction-content .voice-heading {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+.voice-transaction-content .voice-heading-title {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: #18243a !important;
+}
+
+.voice-transaction-content .voice-description {
+  margin: 0 !important;
+  color: #7b8495 !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}
+
+/* Example card */
+
+.voice-transaction-content .voice-example {
+  display: block !important;
+  width: 100% !important;
+  padding: 18px 20px !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(135deg, #f5f6ff, #fafaff) !important;
+  border: 1px solid #e0e3ff !important;
+  border-radius: 14px !important;
+}
+
+.voice-transaction-content .voice-example-label {
+  display: block !important;
+  color: #625ce7 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1px !important;
+  margin-bottom: 10px !important;
+}
+
+.voice-transaction-content .voice-example p {
+  display: block !important;
+  margin: 6px 0 !important;
+  color: #344054 !important;
+  font-size: 14px !important;
+  line-height: 1.8 !important;
+}
+
+/* Recording button */
+
+.voice-transaction-content .voice-button {
+  align-self: flex-start !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  min-height: 46px !important;
+  padding: 0 22px !important;
+  border-radius: 10px !important;
+}
+
+/* Transcript main card */
+
+.voice-transaction-content .voice-transcript-result {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 20px !important;
+  padding: 24px !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e6ef !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 20px rgba(20, 30, 60, 0.05) !important;
+}
+
+/* Detected language */
+
+.voice-transaction-content .detected-language {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 9px !important;
+  padding-bottom: 16px !important;
+  border-bottom: 1px solid #edf0f5 !important;
+  margin: 0 !important;
+}
+
+.voice-transaction-content .detected-language-label {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1px !important;
+  color: #929bad !important;
+}
+
+.voice-transaction-content .detected-language-value {
+  display: inline-flex !important;
+  padding: 7px 14px !important;
+  border-radius: 20px !important;
+  background: #eeedff !important;
+  color: #5852d9 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+/* Two separate transcript boxes */
+
+.voice-transaction-content .voice-transcript-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 22px !important;
+  width: 100% !important;
+  align-items: stretch !important;
+}
+
+.voice-transaction-content .voice-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  padding: 17px !important;
+  box-sizing: border-box !important;
+  background: #f9faff !important;
+  border: 1px solid #e5e8f1 !important;
+  border-radius: 13px !important;
+}
+
+.voice-transaction-content .voice-field label {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  color: #253149 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+}
+
+.voice-transaction-content .voice-field textarea {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 145px !important;
+  margin: 0 !important;
+  padding: 14px !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: 1px solid #dce2ed !important;
+  border-radius: 10px !important;
+  color: #273449 !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 1.8 !important;
+  resize: vertical !important;
+  outline: none !important;
+}
+
+.voice-transaction-content .voice-field textarea:focus {
+  border-color: #625ce7 !important;
+  box-shadow: 0 0 0 3px rgba(98, 92, 231, 0.1) !important;
+}
+
+.voice-transaction-content .voice-field textarea:read-only {
+  background: #f1f3f9 !important;
+}
+
+/* Review button */
+
+.voice-transaction-content .voice-review-action {
+  display: flex !important;
+  justify-content: flex-end !important;
+  width: 100% !important;
+  padding-top: 18px !important;
+  border-top: 1px solid #edf0f5 !important;
+}
+
+.voice-transaction-content .voice-review-action button {
+  min-height: 46px !important;
+  padding: 0 24px !important;
+  border-radius: 10px !important;
+}
+
+/* Transaction preview */
+
+.voice-transaction-content .transaction-draft {
+  width: 100% !important;
+  padding: 24px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #e2e6ef !important;
+  border-radius: 16px !important;
+  background: #fbfcff !important;
+}
+
+.voice-transaction-content .transaction-draft .form-actions {
+  display: flex !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  margin-top: 22px !important;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 700px) {
+  .voice-transaction-content .voice-transcript-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .voice-transaction-content .voice-transcript-result {
+    padding: 15px !important;
+  }
+
+  .voice-transaction-content .voice-review-action {
+    justify-content: stretch !important;
+  }
+
+  .voice-transaction-content .voice-review-action button,
+  .voice-transaction-content .voice-button {
+    width: 100% !important;
+  }
+
+  .voice-transaction-content .transaction-draft .form-actions {
+    flex-direction: column !important;
+  }
+
+  .voice-transaction-content .transaction-draft .form-actions button {
+    width: 100% !important;
+  }
+}
+
 /* Spending Analyzer and Savings Planner */
 .wide-column{max-width:1100px}.analyzer-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 24px}.subheading{font:700 14px Manrope,sans-serif;margin:10px 0 16px;color:#27354d}.analysis-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;padding:15px;background:#f7f8fc;border-radius:10px}.analysis-summary div{display:grid;gap:6px}.analysis-summary small{font-size:10px;color:#8c96a7}.analysis-summary strong{font:800 17px Manrope,sans-serif}.goal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.goal-form label{display:grid;gap:7px;color:#68758b;font-size:11px;font-weight:700}.goal-form input{width:100%;padding:11px;border:1px solid #dfe5ef;border-radius:7px;background:white;color:#28354c}.goal-form button{grid-column:1/-1;justify-self:start}.goal-count{font-size:11px;color:#6d75d8;background:#f0f1ff;padding:7px 10px;border-radius:20px}.goal-list{display:grid;gap:14px}.goal-card{border:1px solid #e9edf4;border-radius:12px;padding:17px}.goal-card-top{display:flex;justify-content:space-between;gap:10px}.goal-card-top h3{font:800 15px Manrope,sans-serif;margin:0 0 7px}.goal-card-top small{display:flex;align-items:center;gap:5px}.goal-amounts{display:flex;align-items:baseline;gap:7px;margin:18px 0 9px}.goal-amounts strong{font:800 20px Manrope,sans-serif}.goal-amounts span{font-size:11px;color:#929bad}.goal-amounts b{margin-left:auto;color:#5d63d9;font-size:12px}.goal-progress{height:9px}.goal-remaining{font-size:11px;margin:9px 0 14px}.goal-actions{display:flex;gap:8px;flex-wrap:wrap}.goal-advice{margin-top:15px;padding:14px;background:#f7f8fc;border-radius:9px}.advice-rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}.advice-rates span{font-size:10px;color:#8a94a6;display:grid;gap:5px}.advice-rates strong{font-size:13px;color:#29364d}.goal-advice .insight-text{font-size:12px}.goal-card-top .delete-button{align-self:flex-start}
 @media(max-width:600px){.goal-form{grid-template-columns:1fr}.goal-form button{grid-column:1}.analyzer-stats,.analysis-summary{grid-template-columns:1fr}.advice-rates{grid-template-columns:1fr}.goal-amounts{flex-wrap:wrap}}
