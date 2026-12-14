@@ -950,7 +950,7 @@ export default function App() {
       <div className="sidebar-bottom">
         <div className="secure-note">
           <ShieldCheck size={17} />
-          <span>Local demo<br /><small>SQLite + Sandbox</small></span>
+          <span>By Dharaneesh<br /><small>SQLite + Sandbox</small></span>
         </div>
         <p>Spend smarter. Live better.</p>
       </div>
@@ -1896,7 +1896,7 @@ export default function App() {
       </>}
 
       <footer className="footer">
-  <span>SpendWise AI · Hackathon demo</span>
+  <span>SpendWise AI</span>
   <span>Built for smarter everyday money habits</span>
 </footer>
     </main>
