@@ -950,7 +950,7 @@ export default function App() {
       <div className="sidebar-bottom">
         <div className="secure-note">
           <ShieldCheck size={17} />
-          <span>By Dharaneesh<br /><small>SQLite + Sandbox</small></span>
+          <span>By Dharaneesh S R<br /><small>SQLite + Sandbox</small></span>
         </div>
         <p>Spend smarter. Live better.</p>
       </div>
