@@ -105,31 +105,6 @@ Users monitor their budgets and manage expenses through the dashboard.
 Try SpendWise AI:
 https://spendwise-ai-paypal-2dg.vercel.app
 
-🔐 Environment Variables
-
-Configure the following environment variables for deployment.
-
-Backend (Render):
-
-PORT
-
-FRONTEND_ORIGIN
-
-GEMINI_API_KEY
-
-PAYPAL_CLIENT_ID
-
-PAYPAL_CLIENT_SECRET
-
-PAYPAL_BASE_URL
-
-Frontend (Vercel):
-
-VITE_API_BASE_URL
-
-VITE_PAYPAL_CLIENT_ID (if required by the frontend)
-
-Use PayPal Sandbox credentials for testing. Never upload API keys or secrets to GitHub.
 
 🔮 Future Enhancements
 
