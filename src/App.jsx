@@ -190,6 +190,11 @@ export default function App() {
   const [analysis, setAnalysis] = useState(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
 
+  // Gold and Silver rate states
+  const [metalRates, setMetalRates] = useState(null);
+  const [metalRatesLoading, setMetalRatesLoading] = useState(false);
+  const [metalRatesError, setMetalRatesError] = useState("");
+
   const [budgetDraft, setBudgetDraft] = useState("15000");
   const [form, setForm] = useState({
     title: "",
@@ -526,6 +531,31 @@ export default function App() {
   // ==========================================
   // BUDGET
   // ==========================================
+
+  async function loadMetalRates(force = false) {
+    setMetalRatesLoading(true);
+    setMetalRatesError("");
+
+    try {
+      const result = await api.metalRates(force);
+      setMetalRates(result);
+    } catch (error) {
+      console.error("Metal rates error:", error);
+      setMetalRatesError(error.message || "Unable to load metal rates.");
+    } finally {
+      setMetalRatesLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadMetalRates();
+
+    const interval = window.setInterval(() => {
+      loadMetalRates();
+    }, 10 * 60 * 1000);
+
+    return () => window.clearInterval(interval);
+  }, []);
 
   async function saveBudget(event) {
     event.preventDefault();
@@ -918,6 +948,499 @@ export default function App() {
   return (
   <TranslateTree language={language}>
     <div className="app-shell">
+
+<style>{`
+  /* Savings Race Game */
+
+  .goal-race {
+    margin: 22px 0;
+    padding: 18px;
+    border-radius: 16px;
+    background: #f7faf9;
+    border: 1px solid #e4eee9;
+    overflow: hidden;
+  }
+
+  .race-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+
+  .race-heading span {
+    color: #0d9870;
+    font-weight: 700;
+  }
+
+  .race-road {
+    height: 28px;
+    position: relative;
+    border-radius: 20px;
+    background: repeating-linear-gradient(
+      90deg,
+      #303b43 0px,
+      #303b43 24px,
+      #3d4952 24px,
+      #3d4952 48px
+    );
+    border: 2px solid #26343c;
+    margin: 30px 8px 22px;
+  }
+
+  .race-road::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 2px dashed rgba(255,255,255,0.65);
+  }
+
+  .race-road-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #10b981, #a3e635);
+    transition: width 1.2s cubic-bezier(.2,.8,.2,1);
+    z-index: 1;
+  }
+
+  .race-checkpoint {
+    position: absolute;
+    top: 50%;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #9ca3af;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 800;
+    color: #64748b;
+    transition: all .4s ease;
+  }
+
+  .race-checkpoint.reached {
+    background: #10b981;
+    border-color: white;
+    color: white;
+    box-shadow: 0 0 0 4px rgba(16,185,129,.2);
+  }
+
+.race-coin {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -65%);
+  font-size: 29px;
+  z-index: 5;
+  transition: left 1.2s cubic-bezier(.2,.8,.2,1);
+  animation: coinBounce .8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.25));
+}
+
+  .race-finish {
+    position: absolute;
+    right: -12px;
+    top: -28px;
+    font-size: 24px;
+    z-index: 4;
+  }
+
+  .race-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: #64748b;
+    font-weight: 700;
+  }
+
+  .race-labels strong {
+    color: #059669;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  .race-victory {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #dcfce7;
+    color: #047857;
+    text-align: center;
+    font-weight: 800;
+    animation: victoryPop .6s ease both;
+  }
+
+  .goal-race.is-finished {
+    border-color: #10b981;
+    background: #f0fdf4;
+  }
+
+ @keyframes coinBounce {
+  from {
+    margin-top: -3px;
+    rotate: -8deg;
+  }
+  to {
+    margin-top: 3px;
+    rotate: 8deg;
+  }
+}
+  @keyframes victoryPop {
+    0% {
+      opacity: 0;
+      transform: scale(.85);
+    }
+    70% {
+      transform: scale(1.04);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .race-car,
+    .race-road-fill,
+    .race-checkpoint,
+    .race-victory {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+`}</style>
+
+<style>{`
+  /* ==================================
+     SPENDWISE AI - SMOOTH ANIMATIONS
+     ================================== */
+
+  @keyframes swPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes swFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes swSlideIn {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes swScaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes swFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes swPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+  }
+
+  @keyframes swSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes swProgress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Smooth page content entrance */
+  .app-shell .main-area > * {
+    animation: swPageEnter 0.55s ease both;
+  }
+
+  /* Cards */
+  .app-shell .stat-card,
+  .app-shell .panel {
+    animation: swScaleIn 0.55s ease both;
+    transition:
+      transform 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .app-shell .stat-card:hover,
+  .app-shell .panel:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.07);
+  }
+
+  /* Stagger card entrances */
+  .app-shell .stat-card:nth-child(1) { animation-delay: 0.05s; }
+  .app-shell .stat-card:nth-child(2) { animation-delay: 0.10s; }
+  .app-shell .stat-card:nth-child(3) { animation-delay: 0.15s; }
+  .app-shell .stat-card:nth-child(4) { animation-delay: 0.20s; }
+
+  .app-shell .panel:nth-child(1) { animation-delay: 0.05s; }
+  .app-shell .panel:nth-child(2) { animation-delay: 0.10s; }
+  .app-shell .panel:nth-child(3) { animation-delay: 0.15s; }
+
+  /* Sidebar navigation */
+  .app-shell .nav-item {
+    transition:
+      transform 0.28s ease,
+      background-color 0.28s ease,
+      box-shadow 0.28s ease;
+  }
+
+  .app-shell .nav-item:hover {
+    transform: translateX(5px);
+  }
+
+  .app-shell .nav-item:active {
+    transform: scale(0.98);
+  }
+
+  /* Buttons */
+  .app-shell button {
+    transition:
+      transform 0.22s ease,
+      filter 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .app-shell button:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+
+  .app-shell button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Inputs and form controls */
+  .app-shell input,
+  .app-shell textarea,
+  .app-shell select {
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  /* AI assistant messages */
+  .app-shell .chat-message {
+    animation: swSlideIn 0.4s ease both;
+  }
+
+  /* AI icons */
+  .app-shell .ai-icon {
+    animation: swFloat 3s ease-in-out infinite;
+  }
+
+  /* Voice recording indicator */
+  .app-shell .recording-dot {
+    animation: swPulse 1.2s ease-in-out infinite;
+  }
+
+  /* Charts and progress bars */
+  .app-shell .bar-fill {
+    transform-origin: left;
+    animation: swProgress 1s ease both;
+  }
+
+  /* Loading indicators */
+  .app-shell .spin {
+    animation: swSpin 1s linear infinite;
+  }
+
+  /* Toast notifications */
+  .app-shell .toast {
+    animation: swSlideIn 0.35s ease both;
+  }
+
+  /* Smooth image and icon hover */
+  .app-shell img,
+  .app-shell svg {
+    transition: transform 0.25s ease;
+  }
+
+  /* Keep the design accessible */
+  @media (prefers-reduced-motion: reduce) {
+    .app-shell *,
+    .app-shell *::before,
+    .app-shell *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+`}</style>
+
+
+<style>{`
+  /* Smooth entrance animation */
+  @keyframes swFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes swFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Floating animation */
+  @keyframes swFloat {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  /* Animated progress bars */
+  @keyframes swBarGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Voice recording pulse */
+  @keyframes swPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.1);
+    }
+    50% {
+      box-shadow: 0 0 0 9px rgba(16, 185, 129, 0.18);
+    }
+  }
+
+  /* Dashboard cards */
+  .app-shell .stat-card {
+    animation: swFadeUp 0.65s ease both;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .app-shell .stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.09);
+  }
+
+  /* Panels */
+  .app-shell .panel {
+    animation: swFadeUp 0.7s ease both;
+    transition: box-shadow 0.3s ease;
+  }
+
+  .app-shell .panel:hover {
+    box-shadow: 0 8px 22px rgba(0,0,0,0.045);
+  }
+
+  /* Navigation */
+  .app-shell .nav-item {
+    transition: transform 0.25s ease,
+                background-color 0.25s ease;
+  }
+
+  .app-shell .nav-item:hover {
+    transform: translateX(5px);
+  }
+
+  /* Buttons */
+  .app-shell button {
+    transition: transform 0.2s ease,
+                filter 0.2s ease;
+  }
+
+  .app-shell button:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+
+  .app-shell button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* AI assistant */
+  .app-shell .ai-icon {
+    animation: swFloat 3s ease-in-out infinite;
+  }
+
+  .app-shell .chat-message {
+    animation: swFadeUp 0.35s ease both;
+  }
+
+  /* Voice recording */
+  .app-shell .recording-dot {
+    animation: swPulse 1.3s ease-in-out infinite;
+  }
+
+  /* Progress bars */
+  .app-shell .bar-fill {
+    transform-origin: left;
+    animation: swBarGrow 1s ease both;
+  }
+
+  /* Loading icons */
+  .app-shell .spin {
+    animation: swSpin 1s linear infinite;
+  }
+
+  @keyframes swSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Toast messages */
+  .app-shell .toast {
+    animation: swFadeUp 0.3s ease both;
+  }
+
+  /* Respect accessibility preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .app-shell *,
+    .app-shell *::before,
+    .app-shell *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+`}</style>
+
     <aside className="sidebar">
       <div className="brand">
         <img
@@ -1425,45 +1948,156 @@ export default function App() {
           <TransactionList transactions={transactions} onDelete={removeTransaction} />
         </section>}
 
-        {activeTab === "Budget" && <div className="single-column">
-          <section className="panel">
-            <span className="eyebrow">STAY ON TRACK</span>
-            <h2>Monthly budget</h2>
-            <p className="muted">Set a spending limit for the current month.</p>
+       
+{activeTab === "Budget" && (
+  <div className="budget-page-layout">
 
-            <div className="budget-big">
-              {money(monthExpenses)} <span>spent this month</span>
+    {/* LEFT SIDE - MONTHLY BUDGET */}
+    <section className="panel monthly-budget-panel">
+      <span className="eyebrow">STAY ON TRACK</span>
+      <h2>Monthly budget</h2>
+      <p className="muted">
+        Set a spending limit for the current month.
+      </p>
+
+      <div className="budget-big">
+        {money(monthExpenses)}
+        <span> spent this month</span>
+      </div>
+
+      <div className="bar-track budget-track">
+        <div
+          className="bar-fill bar-budget"
+          style={{
+            width: `${
+              budget
+                ? Math.min((monthExpenses / budget) * 100, 100)
+                : 0
+            }%`
+          }}
+        />
+      </div>
+
+      <p>
+        {budget
+          ? `${(monthExpenses / budget * 100).toFixed(1)}% of budget used`
+          : "Set a budget to track your progress."}
+      </p>
+
+      <form className="budget-form" onSubmit={saveBudget}>
+        <label>
+          Monthly budget (₹)
+          <input
+            type="number"
+            min="0"
+            step="1"
+            value={budgetDraft}
+            onChange={(e) => setBudgetDraft(e.target.value)}
+            required
+          />
+        </label>
+
+        <button className="button button-primary">
+          Save budget
+        </button>
+      </form>
+    </section>
+
+    {/* RIGHT SIDE - GOLD AND SILVER */}
+    <section className="metal-rates-column">
+
+      {/* GOLD */}
+      <div className="metal-card gold-card">
+        <div className="metal-card-heading">
+          <div className="metal-coin gold-coin">🪙</div>
+          <div>
+            <span className="eyebrow">PRECIOUS METAL</span>
+            <h3>Gold Rate</h3>
+            <span className="metal-location">Chennai · Retail</span>
+          </div>
+        </div>
+
+        {metalRatesLoading && !metalRates ? (
+          <p className="muted">Loading gold rates...</p>
+        ) : metalRates?.gold ? (
+          <>
+            <div className="metal-rate-row">
+              <span>24 Karat Gold / gram</span>
+              <strong>{money(metalRates.gold.gold24k)}</strong>
             </div>
-
-            <div className="bar-track budget-track">
-              <div
-                className="bar-fill bar-budget"
-                style={{ width: `${budget ? Math.min(monthExpenses / budget * 100, 100) : 0}%` }}
-              />
+            <div className="metal-rate-row">
+              <span>22 Karat Gold / gram</span>
+              <strong>{money(metalRates.gold.gold22k)}</strong>
             </div>
+          </>
+        ) : (
+          <p className="error-text">
+            {metalRatesError || "Gold rates unavailable."}
+          </p>
+        )}
 
-            <p>
-              {budget
-                ? `${(monthExpenses / budget * 100).toFixed(1)}% of budget used`
-                : "Set a budget to track your progress."}
-            </p>
+        <div className="metal-updated">
+          <span><i className="live-dot" /> Live rates</span>
+          <span>Gold</span>
+        </div>
+      </div>
 
-            <form className="budget-form" onSubmit={saveBudget}>
-              <label>
-                Monthly budget (₹)
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={budgetDraft}
-                  onChange={(e) => setBudgetDraft(e.target.value)}
-                  required
-                />
-              </label>
-              <button className="button button-primary">Save budget</button>
-            </form>
-          </section>
-        </div>}
+      {/* SILVER */}
+      <div className="metal-card silver-card">
+        <div className="metal-card-heading">
+          <div className="metal-coin silver-coin">🥈</div>
+          <div>
+            <span className="eyebrow">PRECIOUS METAL</span>
+            <h3>Silver Rate</h3>
+            <span className="metal-location">Chennai · Retail</span>
+          </div>
+        </div>
+
+        {metalRatesLoading && !metalRates ? (
+          <p className="muted">Loading silver rates...</p>
+        ) : metalRates?.silver ? (
+          <>
+            <div className="metal-rate-row">
+              <span>Silver / gram</span>
+              <strong>{money(metalRates.silver.perGram)}</strong>
+            </div>
+            <div className="metal-rate-row">
+              <span>Silver / kg</span>
+              <strong>{money(metalRates.silver.perKg)}</strong>
+            </div>
+          </>
+        ) : (
+          <p className="error-text">
+            {metalRatesError || "Silver rates unavailable."}
+          </p>
+        )}
+
+        <div className="metal-updated">
+          <span><i className="live-dot" /> Live rates</span>
+          <span>Silver</span>
+        </div>
+      </div>
+
+      <button
+        className="button button-outline full-width"
+        onClick={() => loadMetalRates(true)}
+        disabled={metalRatesLoading}
+      >
+        <RefreshCw
+          size={16}
+          className={metalRatesLoading ? "spin" : ""}
+        />
+        {metalRatesLoading ? "Updating..." : "Refresh metal rates"}
+      </button>
+
+      <p className="tiny muted metal-disclaimer">
+        Indicative Chennai retail prices. Jewellery making charges may be extra.
+      </p>
+
+    </section>
+  </div>
+)}
+
 
         {activeTab === "Spending Analyzer" && <div className="single-column wide-column">
           <section className="ai-hero">
@@ -1660,9 +2294,67 @@ export default function App() {
                       <b>{pct.toFixed(1)}%</b>
                     </div>
 
-                    <div className="bar-track goal-progress">
-                      <div className="bar-fill" style={{ width: `${pct}%` }} />
-                    </div>
+                   
+<div className="bar-track goal-progress">
+  <div className="bar-fill" style={{ width: `${pct}%` }} />
+</div>
+
+{/* SAVINGS RACE GAME */}
+<div className={`goal-race ${pct >= 100 ? "is-finished" : ""}`}>
+  <div className="race-heading">
+    <strong>🏎️ Race to your goal</strong>
+    <span>{pct.toFixed(0)}% completed</span>
+  </div>
+
+  <div className="race-road">
+    <div
+      className="race-road-fill"
+      style={{ width: `${pct}%` }}
+    />
+
+    {[25, 50, 75].map((mark) => (
+      <div
+        key={mark}
+        className={`race-checkpoint ${pct >= mark ? "reached" : ""}`}
+        style={{ left: `${mark}%` }}
+      >
+        <span>{pct >= mark ? "✓" : mark}</span>
+      </div>
+    ))}
+
+    <div
+  className="race-coin"
+  style={{ left: `${Math.min(pct, 96)}%` }}
+>
+  🪙
+</div>
+
+    <div className="race-finish">🏁</div>
+  </div>
+
+  <div className="race-labels">
+    <span>START</span>
+    <strong>
+      {pct >= 100
+        ? "🏆 FINISH LINE CROSSED!"
+        : pct >= 75
+        ? "🔥 Almost there!"
+        : pct >= 50
+        ? "⚡ Great progress!"
+        : pct >= 25
+        ? "🚀 Keep going!"
+        : "💪 Your race begins!"}
+    </strong>
+    <span>GOAL</span>
+  </div>
+
+  {pct >= 100 && (
+    <div className="race-victory">
+      🎉 Congratulations! You reached your savings goal!
+    </div>
+  )}
+</div>
+
 
                     <p className="muted goal-remaining">
                       {remaining > 0

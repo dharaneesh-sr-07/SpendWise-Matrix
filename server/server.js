@@ -166,6 +166,99 @@ app.put("/api/budget", (req, res) => {
   res.json({ amount: getBudget() });
 });
 
+// GOLD AND SILVER RATES
+
+let metalRatesCache = null;
+let metalRatesCacheTime = 0;
+
+const METAL_CACHE_DURATION = 10 * 60 * 1000;
+
+app.get("/api/metal-rates", async (req, res) => {
+  try {
+    if (!process.env.NEBULA_API_KEY) {
+      return res.status(503).json({
+        error: "Gold and Silver API key is not configured."
+      });
+    }
+
+    const forceRefresh = req.query.refresh === "true";
+
+    const cacheIsFresh =
+      metalRatesCache &&
+      Date.now() - metalRatesCacheTime < METAL_CACHE_DURATION;
+
+    if (cacheIsFresh && !forceRefresh) {
+      return res.json({
+        ...metalRatesCache,
+        cached: true
+      });
+    }
+
+    const headers = {
+      "x-api-key": process.env.NEBULA_API_KEY
+    };
+
+    const [goldResponse, silverResponse] = await Promise.all([
+      fetch(
+        "https://workspace.nebulaapi.com/gold_price?level=retail&city=Chennai",
+        { headers }
+      ),
+      fetch(
+        "https://workspace.nebulaapi.com/silver_price?level=retail&city=Chennai",
+        { headers }
+      )
+    ]);
+
+    if (!goldResponse.ok || !silverResponse.ok) {
+      throw new Error("Metals price provider request failed.");
+    }
+
+    const [gold, silver] = await Promise.all([
+      goldResponse.json(),
+      silverResponse.json()
+    ]);
+
+    const result = {
+      city: "Chennai",
+      date: gold.date || silver.date || null,
+      updatedAt: new Date().toISOString(),
+
+      gold: {
+        gold24k: gold.prices.gold24k.pricePerGram,
+        gold22k: gold.prices.gold22k.pricePerGram
+      },
+
+      silver: {
+        perGram: silver.prices.silver.pricePerGram,
+        perKg: silver.prices.silver.pricePerKg
+      }
+    };
+
+    metalRatesCache = result;
+    metalRatesCacheTime = Date.now();
+
+    res.json({
+      ...result,
+      cached: false
+    });
+
+  } catch (error) {
+    console.error("Metal rates error:", error.message);
+
+    if (metalRatesCache) {
+      return res.json({
+        ...metalRatesCache,
+        cached: true,
+        stale: true
+      });
+    }
+
+    res.status(502).json({
+      error: "Unable to load Gold and Silver rates. Please try again."
+    });
+  }
+});
+
 // AI INSIGHTS
 app.post("/api/ai-insights", async (req, res) => {
   if (!requireAI(res)) return;

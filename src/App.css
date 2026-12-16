@@ -366,6 +366,195 @@
   }
 }
 
+/* BUDGET PAGE TWO-COLUMN LAYOUT */
+.budget-page-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.monthly-budget-panel {
+  min-width: 0;
+  height: 100%;
+}
+
+.metal-rates-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* GOLD AND SILVER CARDS */
+.metal-card {
+  padding: 19px;
+  border-radius: 17px;
+  overflow: hidden;
+  animation: metalCardAppear 0.7s ease both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.metal-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.09);
+}
+
+.gold-card {
+  background: linear-gradient(135deg, #fff8df, #ffedb2);
+  border: 1px solid #efd58a;
+}
+
+.silver-card {
+  background: linear-gradient(135deg, #f7f9fc, #e4eaf1);
+  border: 1px solid #d4dce6;
+  animation-delay: 0.15s;
+}
+
+.metal-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 15px;
+}
+
+.metal-card-heading h3 {
+  margin: 4px 0;
+  font-size: 19px;
+  color: #242424;
+}
+
+.metal-location {
+  font-size: 12px;
+  color: #777;
+}
+
+/* COIN ANIMATION */
+.metal-coin {
+  width: 53px;
+  height: 53px;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  border-radius: 50%;
+  animation: metalCoinFloat 2.2s ease-in-out infinite;
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,0.17));
+}
+
+.gold-coin {
+  background: rgba(255, 204, 70, 0.3);
+}
+
+.silver-coin {
+  background: rgba(175, 190, 210, 0.4);
+  animation-delay: 0.4s;
+}
+
+/* RATE ROWS */
+.metal-rate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 0;
+  border-top: 1px solid rgba(100, 100, 100, 0.16);
+  font-size: 13px;
+  color: #454545;
+}
+
+.metal-rate-row strong {
+  font-size: 14px;
+  font-weight: 750;
+  color: #222;
+  text-align: right;
+  animation: rateNumberAppear 0.6s ease both;
+}
+
+.metal-updated {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #666;
+}
+
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #16a36a;
+  box-shadow: 0 0 0 4px rgba(22, 163, 106, 0.12);
+  animation: livePulse 1.5s infinite;
+}
+
+.metal-disclaimer {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ANIMATIONS */
+@keyframes metalCoinFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(5deg);
+  }
+}
+
+@keyframes metalCardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rateNumberAppear {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 850px) {
+  .budget-page-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metal-coin,
+  .metal-card,
+  .metal-rate-row strong,
+  .live-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Spending Analyzer and Savings Planner */
 .wide-column{max-width:1100px}.analyzer-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 24px}.subheading{font:700 14px Manrope,sans-serif;margin:10px 0 16px;color:#27354d}.analysis-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;padding:15px;background:#f7f8fc;border-radius:10px}.analysis-summary div{display:grid;gap:6px}.analysis-summary small{font-size:10px;color:#8c96a7}.analysis-summary strong{font:800 17px Manrope,sans-serif}.goal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.goal-form label{display:grid;gap:7px;color:#68758b;font-size:11px;font-weight:700}.goal-form input{width:100%;padding:11px;border:1px solid #dfe5ef;border-radius:7px;background:white;color:#28354c}.goal-form button{grid-column:1/-1;justify-self:start}.goal-count{font-size:11px;color:#6d75d8;background:#f0f1ff;padding:7px 10px;border-radius:20px}.goal-list{display:grid;gap:14px}.goal-card{border:1px solid #e9edf4;border-radius:12px;padding:17px}.goal-card-top{display:flex;justify-content:space-between;gap:10px}.goal-card-top h3{font:800 15px Manrope,sans-serif;margin:0 0 7px}.goal-card-top small{display:flex;align-items:center;gap:5px}.goal-amounts{display:flex;align-items:baseline;gap:7px;margin:18px 0 9px}.goal-amounts strong{font:800 20px Manrope,sans-serif}.goal-amounts span{font-size:11px;color:#929bad}.goal-amounts b{margin-left:auto;color:#5d63d9;font-size:12px}.goal-progress{height:9px}.goal-remaining{font-size:11px;margin:9px 0 14px}.goal-actions{display:flex;gap:8px;flex-wrap:wrap}.goal-advice{margin-top:15px;padding:14px;background:#f7f8fc;border-radius:9px}.advice-rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}.advice-rates span{font-size:10px;color:#8a94a6;display:grid;gap:5px}.advice-rates strong{font-size:13px;color:#29364d}.goal-advice .insight-text{font-size:12px}.goal-card-top .delete-button{align-self:flex-start}
 @media(max-width:600px){.goal-form{grid-template-columns:1fr}.goal-form button{grid-column:1}.analyzer-stats,.analysis-summary{grid-template-columns:1fr}.advice-rates{grid-template-columns:1fr}.goal-amounts{flex-wrap:wrap}}

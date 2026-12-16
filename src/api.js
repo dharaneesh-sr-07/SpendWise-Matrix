@@ -49,7 +49,9 @@ export const api = {
 
   // BUDGET
   budget: () => request("/api/budget"),
-
+// GOLD AND SILVER RATES
+metalRates: (refresh = false) =>
+  request(`/api/metal-rates${refresh ? "?refresh=true" : ""}`),
   setBudget: (amount) =>
     request("/api/budget", {
       method: "PUT",
