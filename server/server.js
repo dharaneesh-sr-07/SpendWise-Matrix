@@ -173,11 +173,14 @@ let metalRatesCacheTime = 0;
 
 const METAL_CACHE_DURATION = 10 * 60 * 1000;
 
+
 app.get("/api/metal-rates", async (req, res) => {
   try {
-    if (!process.env.NEBULA_API_KEY) {
+    const apiKey = process.env.NEBULA_API_KEY;
+
+    if (!apiKey) {
       return res.status(503).json({
-        error: "Gold and Silver API key is not configured."
+        error: "NEBULA_API_KEY is missing in server environment."
       });
     }
 
@@ -195,7 +198,7 @@ app.get("/api/metal-rates", async (req, res) => {
     }
 
     const headers = {
-      "x-api-key": process.env.NEBULA_API_KEY
+      "x-api-key": apiKey
     };
 
     const [goldResponse, silverResponse] = await Promise.all([
@@ -209,14 +212,33 @@ app.get("/api/metal-rates", async (req, res) => {
       )
     ]);
 
+    // Read provider responses
+    const goldText = await goldResponse.text();
+    const silverText = await silverResponse.text();
+
     if (!goldResponse.ok || !silverResponse.ok) {
-      throw new Error("Metals price provider request failed.");
+      console.error("Nebula Gold status:", goldResponse.status);
+      console.error("Nebula Gold response:", goldText);
+      console.error("Nebula Silver status:", silverResponse.status);
+      console.error("Nebula Silver response:", silverText);
+
+      throw new Error(
+        `Nebula API failed. Gold: ${goldResponse.status}, Silver: ${silverResponse.status}`
+      );
     }
 
-    const [gold, silver] = await Promise.all([
-      goldResponse.json(),
-      silverResponse.json()
-    ]);
+    const gold = JSON.parse(goldText);
+    const silver = JSON.parse(silverText);
+
+    // Validate API response
+    if (
+      !gold.prices?.gold24k?.pricePerGram ||
+      !gold.prices?.gold22k?.pricePerGram ||
+      !silver.prices?.silver?.pricePerGram ||
+      !silver.prices?.silver?.pricePerKg
+    ) {
+      throw new Error("Invalid Gold or Silver response structure.");
+    }
 
     const result = {
       city: "Chennai",
@@ -237,7 +259,7 @@ app.get("/api/metal-rates", async (req, res) => {
     metalRatesCache = result;
     metalRatesCacheTime = Date.now();
 
-    res.json({
+    return res.json({
       ...result,
       cached: false
     });
@@ -253,8 +275,8 @@ app.get("/api/metal-rates", async (req, res) => {
       });
     }
 
-    res.status(502).json({
-      error: "Unable to load Gold and Silver rates. Please try again."
+    return res.status(502).json({
+      error: error.message
     });
   }
 });
