@@ -1445,7 +1445,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand">
         <img
-          src="/spendwise.png"
+          src="/spendwise.png?v=2"
           alt="SpendWise AI Logo"
           className="brand-logo"
         />
