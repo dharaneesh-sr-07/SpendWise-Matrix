@@ -7,6 +7,7 @@ import {
   cloneElement,
   isValidElement
 } from "react";
+import CoinFlip from "./CoinFlip";
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js";
 import {
   Activity, ArrowDownLeft, ArrowUpRight, MessageCircle, ChartNoAxesColumn,
@@ -1638,7 +1639,10 @@ export default function App() {
             />
           </section>
 
-          <PayPalPanel onMessage={notify} />
+          <div className="paypal-game-layout">
+  <PayPalPanel onMessage={notify} />
+  <CoinFlip />
+</div>
         </>}
 
         {activeTab === "Transactions" && <section className="panel">
