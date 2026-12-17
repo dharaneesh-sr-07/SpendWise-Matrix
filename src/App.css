@@ -75,7 +75,7 @@
   width: 55px;
   height: 55px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 20px;
 }
 .brand {
   display: flex;

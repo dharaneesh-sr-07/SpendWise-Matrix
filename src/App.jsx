@@ -1445,7 +1445,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand">
         <img
-          src="/spendwise-logo.jpeg"
+          src="/spendwise.png"
           alt="SpendWise AI Logo"
           className="brand-logo"
         />
@@ -1474,7 +1474,7 @@ export default function App() {
       <div className="sidebar-bottom">
         <div className="secure-note">
           <ShieldCheck size={17} />
-          <span>By Dharaneesh S R<br /><small>SQLite + Sandbox</small></span>
+          <span>By Dharaneesh S R<br /><small>BE-CSE</small></span>
         </div>
         <p>Spend smarter. Live better.</p>
       </div>
