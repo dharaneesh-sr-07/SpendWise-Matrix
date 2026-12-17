@@ -174,18 +174,12 @@ let metalRatesCacheTime = 0;
 const METAL_CACHE_DURATION = 10 * 60 * 1000;
 
 
+
 app.get("/api/metal-rates", async (req, res) => {
   try {
-    const apiKey = process.env.NEBULA_API_KEY;
-
-    if (!apiKey) {
-      return res.status(503).json({
-        error: "NEBULA_API_KEY is missing in server environment."
-      });
-    }
-
     const forceRefresh = req.query.refresh === "true";
 
+    // Use cached rates if they are still fresh
     const cacheIsFresh =
       metalRatesCache &&
       Date.now() - metalRatesCacheTime < METAL_CACHE_DURATION;
@@ -197,65 +191,64 @@ app.get("/api/metal-rates", async (req, res) => {
       });
     }
 
-    const headers = {
-      "x-api-key": apiKey
-    };
+    // Fetch rates from India Bullion API
+    const response = await fetch(
+      "https://api.dharun.dev/v1/bullion",
+      {
+        signal: AbortSignal.timeout(10000)
+      }
+    );
 
-    const [goldResponse, silverResponse] = await Promise.all([
-      fetch(
-        "https://workspace.nebulaapi.com/gold_price?level=retail&city=Chennai",
-        { headers }
-      ),
-      fetch(
-        "https://workspace.nebulaapi.com/silver_price?level=retail&city=Chennai",
-        { headers }
-      )
-    ]);
-
-    // Read provider responses
-    const goldText = await goldResponse.text();
-    const silverText = await silverResponse.text();
-
-    if (!goldResponse.ok || !silverResponse.ok) {
-      console.error("Nebula Gold status:", goldResponse.status);
-      console.error("Nebula Gold response:", goldText);
-      console.error("Nebula Silver status:", silverResponse.status);
-      console.error("Nebula Silver response:", silverText);
-
-      throw new Error(
-        `Nebula API failed. Gold: ${goldResponse.status}, Silver: ${silverResponse.status}`
-      );
+    if (!response.ok) {
+      throw new Error(`Bullion API failed: ${response.status}`);
     }
 
-    const gold = JSON.parse(goldText);
-    const silver = JSON.parse(silverText);
+    const payload = await response.json();
+    const rates = payload?.data?.rates;
 
-    // Validate API response
-    if (
-      !gold.prices?.gold24k?.pricePerGram ||
-      !gold.prices?.gold22k?.pricePerGram ||
-      !silver.prices?.silver?.pricePerGram ||
-      !silver.prices?.silver?.pricePerKg
-    ) {
-      throw new Error("Invalid Gold or Silver response structure.");
+    if (!Array.isArray(rates)) {
+      throw new Error("Invalid bullion API response.");
     }
 
+    // Find gold and silver rates
+    const gold24k = rates.find(
+      item => item.metal === "gold" && item.karat === "24K"
+    );
+
+    const gold22k = rates.find(
+      item => item.metal === "gold" && item.karat === "22K"
+    );
+
+    const silver = rates.find(
+      item => item.metal === "silver"
+    );
+
+    if (!gold24k || !gold22k || !silver) {
+      throw new Error("Gold or silver rates are missing.");
+    }
+
+    // Prepare data in the format used by SpendWise frontend
     const result = {
-      city: "Chennai",
-      date: gold.date || silver.date || null,
-      updatedAt: new Date().toISOString(),
+      city: "India",
+      date: payload.data.date || null,
+      updatedAt: payload.meta?.source?.retrieved ||
+        new Date().toISOString(),
 
       gold: {
-        gold24k: gold.prices.gold24k.pricePerGram,
-        gold22k: gold.prices.gold22k.pricePerGram
+        gold24k: Number(gold24k.perGram),
+        gold22k: Number(gold22k.perGram)
       },
 
       silver: {
-        perGram: silver.prices.silver.pricePerGram,
-        perKg: silver.prices.silver.pricePerKg
-      }
+        perGram: Number(silver.perGram),
+        perKg: Number(silver.rupees)
+      },
+
+      source: "IBJA",
+      note: payload.meta?.note || ""
     };
 
+    // Save rates in cache
     metalRatesCache = result;
     metalRatesCacheTime = Date.now();
 
@@ -267,6 +260,7 @@ app.get("/api/metal-rates", async (req, res) => {
   } catch (error) {
     console.error("Metal rates error:", error.message);
 
+    // Return previous rates if API temporarily fails
     if (metalRatesCache) {
       return res.json({
         ...metalRatesCache,
@@ -276,7 +270,7 @@ app.get("/api/metal-rates", async (req, res) => {
     }
 
     return res.status(502).json({
-      error: error.message
+      error: "Unable to load Gold and Silver rates. Please try again."
     });
   }
 });
