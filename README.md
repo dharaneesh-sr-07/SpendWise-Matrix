@@ -46,7 +46,7 @@ AI Financial Insights: Analyze spending patterns and receive saving recommendati
 
 AI Assistant: Ask questions about personal spending and budgeting.
 
-PayPal Integration: Demonstrate payment processing using PayPal Sandbox.
+PayPal Integration: Demonstrate payment processing using PayPal Sandbox
 
 🛠️ Technology Stack
 
@@ -100,11 +100,6 @@ The application displays insights and saving recommendations.
 
 Users monitor their budgets and manage expenses through the dashboard.
 
-🚀 Live Application
-
-Try SpendWise AI:
-https://spendwise-ai-paypal-2dg.vercel.app
-
 
 🔮 Future Enhancements
 
@@ -120,10 +115,6 @@ Multi-user authentication.
 
 Downloadable financial reports.
 
-Support for multiple Indian languages.
-
 👨‍💻 Project Purpose
-
-Developed as an AI-powered financial management solution for the PayPal AI Hackathon.
 
 SpendWise AI – Making Every Rupee Count!
